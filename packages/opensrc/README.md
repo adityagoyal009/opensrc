@@ -1,5 +1,7 @@
 # opensrc
 
+> **Fork** of [vercel-labs/opensrc](https://github.com/vercel-labs/opensrc) adding unlimited GitHub search: `opensrc search` (repo discovery past the 1000-result API cap), `opensrc search-code` (content search), and `opensrc grep` (unlimited local regex over fetched sources).
+
 Give coding agents access to any package's source code. Resolves packages from registry APIs, shallow-clones at the correct version tag, and caches globally at `~/.opensrc/`.
 
 ## Install
@@ -51,6 +53,62 @@ opensrc fetch pypi:requests crates:serde vercel/next.js
 Options:
 - `--cwd <path>` — working directory for lockfile version resolution
 - `--quiet` / `-q` — suppress progress output
+
+### Search GitHub repositories
+
+Find repos without leaving the terminal — no 30-result page cap:
+
+```bash
+opensrc search "vector database" --language rust --limit 200
+opensrc search "topic:knowledge-graph language:python" --all   # every match, past GitHub's 1000-result cap
+opensrc search "http client" --min-stars 100 --sort stars --json
+```
+
+`--all` enumerates the complete result set by sharding the query into disjoint star/date ranges (GitHub serves at most 1000 results per query; each sharded subquery stays under it). Add `--fetch` to clone the results into the cache in the same step.
+
+Options:
+- `--limit <n>` — max results (default 30; values above 1000 engage sharding)
+- `--all` — enumerate every matching repo
+- `--language`, `--user`, `--org`, `--topic` (repeatable), `--min-stars <n>`
+- `--sort best-match|stars|forks|updated`
+- `--fetch` / `--fetch-limit <n>` — clone results into the cache
+- `--json` — structured output (`{total_count, items}`)
+
+### Search code content across GitHub
+
+```bash
+opensrc search-code "useSyncExternalStore" --language typescript
+opensrc search-code "AbortSignal.timeout" --repo vercel/next.js --json
+```
+
+Searches file contents and prints matched fragments. Requires a GitHub token: `GITHUB_TOKEN`, `GH_TOKEN`, or a logged-in `gh` CLI (picked up automatically). GitHub hard-caps code search at 1000 results per query and its index silently skips some repos entirely — for exhaustive content search use `opensrc grep`.
+
+Options:
+- `--limit <n>` (max 1000 — GitHub's cap)
+- `--language`, `--repo` (repeatable), `--user`, `--org`, `--path`, `--filename`, `--extension`
+- `--fetch` / `--fetch-limit <n>` — clone the repos containing hits
+- `--json`
+
+### Grep fetched sources — unlimited
+
+Regex search over full source trees, locally. No rate limits, no result caps, any branch or tag:
+
+```bash
+opensrc grep "class ZodError" zod
+opensrc grep "useSyncExternalStore" facebook/react --ext js
+opensrc grep "fn poll" crates:tokio --context 2
+opensrc grep "TODO|FIXME"                    # no sources given = entire cache
+```
+
+Sources are fetched on cache miss, so discovery flows straight into ground truth: `opensrc search ... --fetch`, then grep everything.
+
+Options:
+- `-i` / `--ignore-case`, `-C` / `--context <n>`
+- `--ext ts,tsx` — extension filter
+- `--glob "src/**/*.rs"` — path filter (repeatable; globs without `/` match file names)
+- `-l` / `--files-only`
+- `--max-matches <n>` — stop after n matches (default 1000, `0` = unlimited)
+- `--cwd`, `--quiet`, `--json`
 
 ### List cached sources
 

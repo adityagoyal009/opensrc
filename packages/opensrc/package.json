@@ -1,6 +1,6 @@
 {
   "name": "opensrc",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "description": "Fetch source code for packages to give coding agents deeper context",
   "type": "module",
   "engines": {

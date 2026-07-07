@@ -1,8 +1,26 @@
 # opensrc
 
-## 0.7.3
+## 0.8.0
 
 <!-- release:start -->
+### New Features
+
+- **`opensrc search`** — GitHub repository search from the CLI with real pagination (`--limit` up to 1000) and `--all`, which enumerates every matching repo past GitHub's 1000-result cap by sharding the query into disjoint star and creation-date ranges. Filters: `--language`, `--user`, `--org`, `--topic`, `--min-stars`, `--sort`; `--fetch` clones results straight into the cache; `--json` for scripts.
+- **`opensrc search-code`** — code-content search across GitHub with matched text fragments. Authenticates via `GITHUB_TOKEN`/`GH_TOKEN` or a logged-in `gh` CLI (picked up automatically). Honest about GitHub's limits: the API caps code search at 1000 results per query and its index silently omits some repos — the summary points to `grep` for exhaustive search.
+- **`opensrc grep`** — unlimited local regex search over fetched sources: fetches packages/repos on cache miss (any registry, any ref) and greps the full trees with context lines, glob/extension filters, match budgets, and JSON output. With no sources given, greps the entire cache. No API rate limits or result caps apply.
+
+### Improvements
+
+- **Search rate-limit handling** — search API calls sleep until the reset window on primary/secondary rate limits (with progress on stderr) instead of failing, and retry transient server errors.
+
+### Contributors
+
+- @adityagoyal009
+- Claude Fable 5
+<!-- release:end -->
+
+## 0.7.3
+
 ### Bug Fixes
 
 - **Authenticated clone host validation** — Parse clone URLs and require exact GitHub, GitLab, and Bitbucket hosts before adding tokens, preventing host-prefix confusion attacks (#66)
@@ -16,7 +34,6 @@
 ### Contributors
 
 - @ctate
-<!-- release:end -->
 
 ## 0.7.2
 

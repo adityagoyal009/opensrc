@@ -20,6 +20,9 @@ pub enum Error {
     #[error("GitHub API rate limit exceeded. Try again later or set GITHUB_TOKEN.")]
     RateLimitExceeded,
 
+    #[error("{0}")]
+    AuthRequired(String),
+
     #[error("Invalid repository format: {0}")]
     InvalidRepoSpec(String),
 

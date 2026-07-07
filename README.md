@@ -1,6 +1,8 @@
 # opensrc
 
-Give coding agents access to any package's source code.
+> **Fork** of [vercel-labs/opensrc](https://github.com/vercel-labs/opensrc) adding unlimited GitHub search: `opensrc search` (repo discovery past the 1000-result API cap), `opensrc search-code` (content search), and `opensrc grep` (unlimited local regex over fetched sources).
+
+Give coding agents access to any package's source code — and search all of GitHub for it.
 
 ## Quick Start
 
@@ -17,6 +19,15 @@ cat $(opensrc path zod)/src/types.ts
 
 # Works with any registry
 find $(opensrc path pypi:requests) -name "*.py"
+
+# Discover repos (past GitHub's 1000-result cap with --all)
+opensrc search "vector database" --language rust --limit 200
+
+# Search code content across GitHub
+opensrc search-code "AbortSignal.timeout" --repo vercel/next.js
+
+# Unlimited local regex search over any repo or package
+opensrc grep "useSyncExternalStore" facebook/react --ext js
 ```
 
 `opensrc path` fetches on first use, then returns the cached path instantly. See the [CLI readme](packages/opensrc/README.md) for full usage.

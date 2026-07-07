@@ -1,10 +1,10 @@
 ---
 name: opensrc
-description: Fetch dependency source code to give AI agents deeper implementation context. Use when the agent needs to understand how a library works internally, read source code for a package, fetch implementation details for a dependency, or explore how an npm/PyPI/crates.io package is built. Triggers include "fetch source for", "read the source of", "how does X work internally", "get the implementation of", "opensrc path", or any task requiring access to dependency source code beyond types and docs.
+description: Fetch dependency source code and search all of GitHub (repos, code content, unlimited local grep) to give AI agents deeper implementation context. Use when the agent needs to understand how a library works internally, read source code for a package, discover repositories, search code across GitHub, or grep full source trees without API limits. Triggers include "fetch source for", "read the source of", "how does X work internally", "find repos that", "search GitHub for", "opensrc path", or any task requiring access to source code beyond types and docs.
 allowed-tools: Bash(opensrc:*)
 ---
 
-# Source Code Fetching with opensrc
+# Source Code Fetching & Unlimited Search with opensrc
 
 Fetches dependency source code so agents can read implementations, not just types. Clones repositories at the correct version tag and caches them globally at `~/.opensrc/`.
 
@@ -47,6 +47,35 @@ opensrc path zod --cwd /path/to/project
 ```
 
 For PyPI and crates.io, explicit versions or latest are used. For repos, use `@ref` or `#ref` to pin a branch, tag, or commit.
+
+## Searching GitHub
+
+```bash
+# Discover repositories (metadata search: name, description, topics, readme)
+opensrc search "vector database" --language rust --limit 200
+opensrc search "topic:mcp language:python" --all        # every match, past the 1000-result cap
+opensrc search "embedding" --min-stars 50 --sort stars --json
+
+# Search code content (needs GITHUB_TOKEN/GH_TOKEN or a logged-in gh CLI)
+opensrc search-code "useSyncExternalStore" --language typescript
+opensrc search-code "AbortSignal.timeout" --repo vercel/next.js --json
+```
+
+`--fetch` on either command clones the results into the cache for local search.
+
+## Unlimited Local Grep
+
+GitHub's API caps code search at 1000 results and its index silently omits some repos. `opensrc grep` has no such limits — it fetches sources on cache miss and regex-searches the full trees locally:
+
+```bash
+opensrc grep "class ZodError" zod                       # npm package
+opensrc grep "useSyncExternalStore" facebook/react --ext js
+opensrc grep "fn poll" crates:tokio --context 2
+opensrc grep "TODO|FIXME"                               # no sources = entire cache
+opensrc grep "pattern" owner/repo --glob "src/**/*.ts" --json
+```
+
+Escalation ladder: `search` to discover → `search-code` for a quick API-side content scan → `grep` (optionally after `search --fetch`) for exhaustive ground truth.
 
 ## Managing the Cache
 
